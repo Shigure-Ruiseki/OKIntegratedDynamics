@@ -18,13 +18,12 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3i;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
-
 import ruiseki.integrateddynamics.api.network.INetwork;
 import ruiseki.integrateddynamics.api.network.INetworkElement;
 import ruiseki.integrateddynamics.api.network.INetworkEventListener;
 import ruiseki.integrateddynamics.api.network.IPartNetwork;
 import ruiseki.integrateddynamics.api.network.IPartNetworkElement;
+import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.DimPos;
 import ruiseki.okcore.init.IInitListener;
@@ -355,7 +354,7 @@ public interface IPartType<P extends IPartType<P, S>, S extends IPartState<P>>
      * @param side          The position of the part.
      * @return The block state to render with.
      */
-    public BlockState getBlockState(IPartContainer partContainer, ForgeDirection side);
+    public IBlockState getBlockState(IPartContainer partContainer, ForgeDirection side);
 
     /**
      * Called when a block update occurs
@@ -470,7 +469,7 @@ public interface IPartType<P extends IPartType<P, S>, S extends IPartState<P>>
 
     /**
      * {@link #writeExtraGuiData(ExtendedBuffer, PartPos, EntityPlayerMP)}.
-     * 
+     *
      * @return The optional container provider for the part type gui.
      * @param pos The part position. May be null when called client-side, for checking presence.
      */
@@ -480,7 +479,7 @@ public interface IPartType<P extends IPartType<P, S>, S extends IPartState<P>>
 
     /**
      * This method can be overridden for cases when additional data needs to be sent to clients when opening containers.
-     * 
+     *
      * @param packetBuffer A packet buffer that can be written to.
      * @param pos          A part position.
      * @param player       The player opening the gui.
@@ -491,7 +490,7 @@ public interface IPartType<P extends IPartType<P, S>, S extends IPartState<P>>
 
     /**
      * {@link #writeExtraGuiDataSettings(ExtendedBuffer, PartPos, EntityPlayerMP)}.
-     * 
+     *
      * @return The optional container provider for the part settings gui.
      * @param pos The part position. May be null when called client-side, for checking presence.
      */
@@ -501,7 +500,7 @@ public interface IPartType<P extends IPartType<P, S>, S extends IPartState<P>>
 
     /**
      * {@link #writeExtraGuiDataOffsets(ExtendedBuffer, PartPos, EntityPlayerMP)}.
-     * 
+     *
      * @return The optional container provider for the part offsets gui.
      * @param pos The part position. May be null when called client-side, for checking presence.
      */
@@ -512,7 +511,7 @@ public interface IPartType<P extends IPartType<P, S>, S extends IPartState<P>>
     /**
      * This method can be overridden for cases when additional data needs to be sent to clients
      * when opening settings containers.
-     * 
+     *
      * @param packetBuffer A packet buffer that can be written to.
      * @param pos          A part position.
      * @param player       The player opening the settings gui.
@@ -524,7 +523,7 @@ public interface IPartType<P extends IPartType<P, S>, S extends IPartState<P>>
     /**
      * This method can be overridden for cases when additional data needs to be sent to clients
      * when opening offsets containers.
-     * 
+     *
      * @param packetBuffer A packet buffer that can be written to.
      * @param pos          A part position.
      * @param player       The player opening the offsets gui.

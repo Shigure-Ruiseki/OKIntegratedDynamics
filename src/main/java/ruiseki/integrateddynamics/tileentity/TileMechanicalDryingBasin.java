@@ -9,6 +9,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.Nullable;
 
+import ruiseki.integrateddynamics.block.BlockMechanicalDryingBasin;
 import ruiseki.integrateddynamics.block.BlockMechanicalDryingBasinConfig;
 import ruiseki.integrateddynamics.core.recipe.type.RecipeMechanicalDryingBasin;
 import ruiseki.integrateddynamics.core.recipe.type.RecipeTypeMechanicalDryingBasinConfig;
@@ -19,12 +20,12 @@ import ruiseki.okcore.datastructure.NonNullList;
 import ruiseki.okcore.fluid.capability.CapabilityFluidHandler;
 import ruiseki.okcore.fluid.handler.IFluidHandler;
 import ruiseki.okcore.fluid.handler.SmartTank;
+import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.FluidHelpers;
 import ruiseki.okcore.helper.InventoryHelpers;
 import ruiseki.okcore.inventory.IGuiConstructor;
 import ruiseki.okcore.inventory.IInventoryFluid;
 import ruiseki.okcore.inventory.container.ContainerExtended;
-import ruiseki.okcore.persist.nbt.NBTPersist;
 import ruiseki.okcore.recipe.RecipeManager;
 
 /**
@@ -41,9 +42,6 @@ public class TileMechanicalDryingBasin extends TileMechanicalMachine<IInventoryF
 
     private final SmartTank tankIn;
     private final SmartTank tankOut;
-
-    @NBTPersist
-    private boolean work = false;
 
     public TileMechanicalDryingBasin() {
         super(INVENTORY_SIZE);
@@ -85,14 +83,17 @@ public class TileMechanicalDryingBasin extends TileMechanicalMachine<IInventoryF
 
     @Override
     public boolean wasWorking() {
-        return work;
+        return BlockStateHelpers.getBlockState(getWorldObj(), getPos())
+            .getValue(BlockMechanicalDryingBasin.LIT);
     }
 
     @Override
     public void setWorking(boolean working) {
-        this.work = working;
-        markDirty();
-        onSendUpdate();
+        BlockStateHelpers.setBlockState(
+            getWorldObj(),
+            getPos(),
+            BlockStateHelpers.getBlockState(getWorldObj(), getPos())
+                .withProperty(BlockMechanicalDryingBasin.LIT, working));
     }
 
     public SmartTank getTankInput() {

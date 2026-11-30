@@ -2,8 +2,8 @@ package ruiseki.integrateddynamics.block;
 
 import ruiseki.integrateddynamics.core.block.BlockContainerGuiCabled;
 import ruiseki.integrateddynamics.tileentity.TileDelay;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.DirectionProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.property.listed.DirectionProperty;
 
 /**
  * A block that can delay variables.
@@ -12,13 +12,18 @@ import ruiseki.okcore.block.property.DirectionProperty;
  */
 public class BlockDelay extends BlockContainerGuiCabled {
 
-    @BlockProperty
-    public static final DirectionProperty FACING = DirectionProperty.facing();
+    public static final DirectionProperty FACING = DirectionProperty.create();
 
     /**
      * Make a new block instance.
      */
     public BlockDelay() {
         super(TileDelay.class);
+    }
+
+    @Override
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(FACING);
     }
 }

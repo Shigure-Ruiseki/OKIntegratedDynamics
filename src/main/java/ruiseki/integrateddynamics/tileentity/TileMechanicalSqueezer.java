@@ -10,6 +10,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.Nullable;
 
+import ruiseki.integrateddynamics.block.BlockMechanicalDryingBasin;
 import ruiseki.integrateddynamics.block.BlockMechanicalSqueezerConfig;
 import ruiseki.integrateddynamics.core.recipe.type.RecipeMechanicalSqueezer;
 import ruiseki.integrateddynamics.core.recipe.type.RecipeSqueezer;
@@ -21,6 +22,7 @@ import ruiseki.okcore.datastructure.NonNullList;
 import ruiseki.okcore.fluid.capability.CapabilityFluidHandler;
 import ruiseki.okcore.fluid.handler.IFluidHandler;
 import ruiseki.okcore.fluid.handler.SmartTank;
+import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.CapabilityHelpers;
 import ruiseki.okcore.helper.FluidHelpers;
 import ruiseki.okcore.helper.InventoryHelpers;
@@ -41,9 +43,6 @@ public class TileMechanicalSqueezer extends TileMechanicalMachine<IInventory, Re
     private boolean autoEjectFluids = false;
 
     private final SmartTank tank;
-
-    @NBTPersist
-    private boolean work = false;
 
     public TileMechanicalSqueezer() {
         super(INVENTORY_SIZE);
@@ -72,14 +71,17 @@ public class TileMechanicalSqueezer extends TileMechanicalMachine<IInventory, Re
 
     @Override
     public boolean wasWorking() {
-        return work;
+        return BlockStateHelpers.getBlockState(getWorldObj(), getPos())
+            .getValue(BlockMechanicalDryingBasin.LIT);
     }
 
     @Override
     public void setWorking(boolean working) {
-        this.work = working;
-        markDirty();
-        onSendUpdate();
+        BlockStateHelpers.setBlockState(
+            getWorldObj(),
+            getPos(),
+            BlockStateHelpers.getBlockState(getWorldObj(), getPos())
+                .withProperty(BlockMechanicalDryingBasin.LIT, working));
     }
 
     public SmartTank getTank() {

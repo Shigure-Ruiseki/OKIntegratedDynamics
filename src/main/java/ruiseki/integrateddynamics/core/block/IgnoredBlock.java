@@ -8,8 +8,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 import ruiseki.okcore.block.BlockBase;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.DirectionProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.property.listed.DirectionProperty;
 
 /**
  * A block that is not visible to the player.
@@ -19,14 +19,19 @@ import ruiseki.okcore.block.property.DirectionProperty;
  */
 public class IgnoredBlock extends BlockBase {
 
-    @BlockProperty
-    public static final DirectionProperty FACING = DirectionProperty.facing();
+    public static final DirectionProperty FACING = DirectionProperty.create();
 
     /**
      * Make a new blockState instance.
      */
     public IgnoredBlock() {
         super(Material.glass);
+    }
+
+    @Override
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(FACING);
     }
 
     @Override

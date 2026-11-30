@@ -1,16 +1,16 @@
 package ruiseki.integrateddynamics.block;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
-
 import ruiseki.integrateddynamics.core.block.BlockContainerGuiCabled;
 import ruiseki.integrateddynamics.tileentity.TileCoalGenerator;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.BooleanProperty;
-import ruiseki.okcore.block.property.DirectionProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.property.listed.BooleanProperty;
+import ruiseki.okcore.block.state.property.listed.DirectionProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.DirectionHelpers;
 import ruiseki.okcore.helper.TileHelpers;
@@ -22,16 +22,8 @@ import ruiseki.okcore.helper.TileHelpers;
  */
 public class BlockCoalGenerator extends BlockContainerGuiCabled {
 
-    @BlockProperty
-    public static final DirectionProperty FACING = DirectionProperty.facing();
-    @BlockProperty
-    public static final BooleanProperty ON = BooleanProperty.construct("lit", false, (world, x, y, z) -> {
-        TileCoalGenerator tile = TileHelpers.getSafeTile(world, x, y, z, TileCoalGenerator.class);
-        return tile != null && tile.isLit();
-    }, (world, x, y, z, value) -> {
-        TileCoalGenerator tile = TileHelpers.getSafeTile(world, x, y, z, TileCoalGenerator.class);
-        if (tile != null) tile.setLit(value);
-    });
+    public static final DirectionProperty FACING = DirectionProperty.create();
+    public static final BooleanProperty ON = BooleanProperty.create("lit");
 
     /**
      * Make a new block instance.
@@ -41,11 +33,23 @@ public class BlockCoalGenerator extends BlockContainerGuiCabled {
     }
 
     @Override
-    public BlockState getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX, float hitY,
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(FACING, ON);
+    }
+
+    @Override
+    public IBlockState getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX, float hitY,
         float hitZ, int meta, EntityLivingBase placer) {
-        BlockState state = super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer);
-        state.setPropertyValue(FACING, DirectionHelpers.yawToDirection4(placer));
-        return state;
+        return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer)
+            .withProperty(FACING, DirectionHelpers.yawToDirection4(placer));
+    }
+
+    @Override
+    public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase placer, ItemStack stack) {
+        super.onBlockPlacedBy(world, x, y, z, placer, stack);
+        TileHelpers.get(world, x, y, z, TileCoalGenerator.class)
+            .ifPresent(TileCoalGenerator::updateBlockState);
     }
 
     @Override

@@ -1,6 +1,5 @@
 package ruiseki.integrateddynamics.core.block;
 
-import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.Locale;
 
@@ -9,10 +8,9 @@ import com.google.common.base.Predicates;
 import com.google.common.collect.Collections2;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
-import com.gtnewhorizon.gtnhlib.blockstate.core.InvalidPropertyTextException;
 
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.IProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.property.listed.AbstractListedProperty;
 
 /**
  * A block that is not visible to the player.
@@ -22,7 +20,6 @@ import ruiseki.okcore.block.property.IProperty;
  */
 public class IgnoredBlockStatus extends IgnoredBlock {
 
-    @BlockProperty
     public static final PropertyStatus STATUS = PropertyStatus.create("status", Status.class);
 
     /**
@@ -32,50 +29,26 @@ public class IgnoredBlockStatus extends IgnoredBlock {
         super();
     }
 
-    public static class PropertyStatus implements IProperty<Status> {
+    @Override
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(STATUS);
+    }
 
-        private final String name;
-        private final ImmutableSet<Status> allowedValues;
+    public static class PropertyStatus extends AbstractListedProperty<Status> {
 
         protected PropertyStatus(String name, Collection<Status> values) {
-            this.name = name;
-            this.allowedValues = ImmutableSet.copyOf(values);
-        }
-
-        @Override
-        public String getName() {
-            return this.name;
-        }
-
-        @Override
-        public Type getType() {
-            return Status.class;
+            super(
+                name,
+                Status.class,
+                ImmutableSet.copyOf(values),
+                value -> value.name()
+                    .toLowerCase(Locale.ROOT));
         }
 
         @Override
         public Status getDefaultValue() {
             return Status.INACTIVE;
-        }
-
-        public Collection<Status> getAllowedValues() {
-            return this.allowedValues;
-        }
-
-        @Override
-        public Status parse(String text) throws InvalidPropertyTextException {
-            try {
-                Status status = Status.valueOf(text.toUpperCase(Locale.ENGLISH));
-                if (allowedValues.contains(status)) {
-                    return status;
-                }
-            } catch (IllegalArgumentException ignored) {}
-            throw new InvalidPropertyTextException("Invalid status value: " + text);
-        }
-
-        @Override
-        public String stringify(Status value) {
-            return value.name()
-                .toLowerCase(Locale.ENGLISH);
         }
 
         /**
@@ -90,7 +63,7 @@ public class IgnoredBlockStatus extends IgnoredBlock {
         }
 
         /**
-         * Create a new PropertyStatus with filtered Enum constants of the given class.
+         * Create a new PropertyStatus with all Enum constants of the given class.
          *
          * @param name   The property name.
          * @param clazz  The property class.
@@ -102,7 +75,7 @@ public class IgnoredBlockStatus extends IgnoredBlock {
         }
 
         /**
-         * Create a new PropertyStatus with specific allowed property values.
+         * Create a new PropertyStatus with all Enum constants of the given class.
          *
          * @param name   The property name.
          * @param clazz  The property class.

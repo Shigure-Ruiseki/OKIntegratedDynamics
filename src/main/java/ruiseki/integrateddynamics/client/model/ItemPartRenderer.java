@@ -11,17 +11,17 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.lwjgl.opengl.GL11;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
 import com.gtnewhorizon.gtnhlib.client.model.ItemContext;
 import com.gtnewhorizon.gtnhlib.client.model.ModelISBRH;
 import com.gtnewhorizon.gtnhlib.client.model.baked.BakedModel;
-import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry;
 import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadView;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
 import com.gtnewhorizon.gtnhlib.util.StdLCG;
 
 import ruiseki.integrateddynamics.core.item.ItemPart;
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.client.model.ModelRegistry;
 import ruiseki.okcore.helper.RenderHelpers;
 
 public class ItemPartRenderer implements IItemRenderer {
@@ -43,7 +43,7 @@ public class ItemPartRenderer implements IItemRenderer {
     public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
         if (!(stack.getItem() instanceof ItemPart<?, ?>itemPart)) return;
 
-        BlockState state = itemPart.getPart()
+        IBlockState state = itemPart.getPart()
             .getBlockState(null, ForgeDirection.EAST);
         BakedModel model = ModelRegistry.getBakedModel(state);
         if (model == null) return;

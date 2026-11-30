@@ -17,8 +17,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.apache.commons.lang3.tuple.Triple;
 import org.jetbrains.annotations.Nullable;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
-
 import ruiseki.integrateddynamics.api.evaluate.variable.IValue;
 import ruiseki.integrateddynamics.api.evaluate.variable.IVariable;
 import ruiseki.integrateddynamics.api.network.INetwork;
@@ -43,7 +41,8 @@ import ruiseki.integrateddynamics.core.part.PartTypeBase;
 import ruiseki.integrateddynamics.core.part.event.PartWriterAspectEvent;
 import ruiseki.integrateddynamics.inventory.container.ContainerPartWriter;
 import ruiseki.integrateddynamics.part.aspect.Aspects;
-import ruiseki.okcore.helper.BlockStateHelpers;
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.helper.LangHelpers;
 import ruiseki.okcore.inventory.IGuiConstructor;
 import ruiseki.okcore.inventory.container.ContainerExtended;
@@ -211,13 +210,12 @@ public abstract class PartTypeWriteBase<P extends IPartTypeWriter<P, S>, S exten
     }
 
     @Override
-    public BlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
-        BlockState state = BlockStateHelpers.getState(getBlock(), 0);
+    public IBlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
         IgnoredBlockStatus.Status status = getStatus(
             partContainer != null ? (IPartStateWriter) partContainer.getPartState(side) : null);
-        state.setPropertyValue(IgnoredBlock.FACING, side);
-        state.setPropertyValue(IgnoredBlockStatus.STATUS, status);
-        return state;
+        return ((IBlockStateNative) getBlock()).getDefaultState()
+            .withProperty(IgnoredBlock.FACING, side)
+            .withProperty(IgnoredBlockStatus.STATUS, status);
     }
 
     @Override

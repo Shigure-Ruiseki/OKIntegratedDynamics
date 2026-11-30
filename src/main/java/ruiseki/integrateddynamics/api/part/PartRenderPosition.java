@@ -4,12 +4,14 @@ import java.util.Arrays;
 
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.jetbrains.annotations.NotNull;
+
 import ruiseki.integrateddynamics.client.model.CableModel;
 import ruiseki.okcore.block.collidable.ImmutableAxisAlignedBB;
 import ruiseki.okcore.datastructure.EnumFacingMap;
 import ruiseki.okcore.helper.MatrixHelpers;
 
-public class PartRenderPosition {
+public class PartRenderPosition implements Comparable<PartRenderPosition> {
 
     public static final PartRenderPosition NONE = new PartRenderPosition(-1, -1, -1, -1);
 
@@ -122,5 +124,10 @@ public class PartRenderPosition {
             + widthFactorSide
             + ",hfs="
             + heightFactorSide;
+    }
+
+    @Override
+    public int compareTo(@NotNull PartRenderPosition o) {
+        return 0;
     }
 }

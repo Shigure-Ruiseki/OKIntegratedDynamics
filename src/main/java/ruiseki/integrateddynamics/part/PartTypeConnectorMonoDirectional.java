@@ -10,7 +10,6 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.common.collect.Sets;
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
 
 import ruiseki.integrateddynamics.GeneralConfig;
 import ruiseki.integrateddynamics.api.network.INetwork;
@@ -27,8 +26,8 @@ import ruiseki.integrateddynamics.core.block.IgnoredBlock;
 import ruiseki.integrateddynamics.core.block.IgnoredBlockStatus;
 import ruiseki.integrateddynamics.core.helper.NetworkHelpers;
 import ruiseki.integrateddynamics.core.helper.PartHelpers;
+import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.datastructure.DimPos;
-import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.CapabilityHelpers;
 
 /**
@@ -162,13 +161,11 @@ public class PartTypeConnectorMonoDirectional
     }
 
     @Override
-    public BlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
-        BlockState state = BlockStateHelpers.getState(getBlock(), 0);
+    public IBlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
         IgnoredBlockStatus.Status status = getStatus(
             partContainer != null ? (PartTypeConnectorMonoDirectional.State) partContainer.getPartState(side) : null);
-        state.setPropertyValue(IgnoredBlock.FACING, side);
-        state.setPropertyValue(IgnoredBlockStatus.STATUS, status);
-        return state;
+        return super.getBlockState(partContainer, side).withProperty(IgnoredBlock.FACING, side)
+            .withProperty(IgnoredBlockStatus.STATUS, status);
     }
 
     public static class State extends PartTypeConnector.State<PartTypeConnectorMonoDirectional> {

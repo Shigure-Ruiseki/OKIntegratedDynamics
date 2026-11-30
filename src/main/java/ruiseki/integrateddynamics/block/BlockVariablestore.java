@@ -1,9 +1,11 @@
 package ruiseki.integrateddynamics.block;
 
+import net.minecraftforge.common.util.ForgeDirection;
+
 import ruiseki.integrateddynamics.core.block.BlockContainerGuiCabled;
 import ruiseki.integrateddynamics.tileentity.TileVariablestore;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.DirectionProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.property.listed.DirectionProperty;
 
 /**
  * A block that can hold defined variables so that they can be referred to elsewhere in the network.
@@ -12,18 +14,22 @@ import ruiseki.okcore.block.property.DirectionProperty;
  */
 public class BlockVariablestore extends BlockContainerGuiCabled {
 
-    @BlockProperty
-    public static final DirectionProperty FACING = DirectionProperty.facing();
+    public static final DirectionProperty FACING = DirectionProperty.create();
 
     /**
      * Make a new block instance.
      */
     public BlockVariablestore() {
         super(TileVariablestore.class);
+        this.registerDefaultState(
+            this.getStateContainer()
+                .getBaseState()
+                .withProperty(FACING, ForgeDirection.NORTH));
     }
 
     @Override
-    public boolean saveNBTToDroppedItem() {
-        return false;
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(FACING);
     }
 }

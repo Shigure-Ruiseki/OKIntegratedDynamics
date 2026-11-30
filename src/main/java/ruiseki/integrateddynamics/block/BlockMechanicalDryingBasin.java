@@ -6,11 +6,10 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import ruiseki.integrateddynamics.core.block.BlockContainerGuiCabled;
 import ruiseki.integrateddynamics.tileentity.TileMechanicalDryingBasin;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.BooleanProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.FluidHelpers;
-import ruiseki.okcore.helper.TileHelpers;
 
 /**
  * A block that can expose variables.
@@ -19,17 +18,20 @@ import ruiseki.okcore.helper.TileHelpers;
  */
 public class BlockMechanicalDryingBasin extends BlockContainerGuiCabled {
 
-    @BlockProperty
-    public static final BooleanProperty ON = BooleanProperty.construct("lit", false, (world, x, y, z) -> {
-        TileMechanicalDryingBasin tile = TileHelpers.getSafeTile(world, x, y, z, TileMechanicalDryingBasin.class);
-        return tile != null && tile.wasWorking();
-    }, (world, x, y, z, value) -> {
-        TileMechanicalDryingBasin tile = TileHelpers.getSafeTile(world, x, y, z, TileMechanicalDryingBasin.class);
-        if (tile != null) tile.setWorking(value);
-    });
+    public static final BooleanProperty LIT = BooleanProperty.create("lit");
 
     public BlockMechanicalDryingBasin() {
         super(TileMechanicalDryingBasin.class);
+        this.registerDefaultState(
+            this.getStateContainer()
+                .getBaseState()
+                .withProperty(LIT, false));
+    }
+
+    @Override
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(LIT);
     }
 
     @Override

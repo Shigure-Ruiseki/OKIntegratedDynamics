@@ -25,7 +25,6 @@ import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.Lists;
 import com.gtnewhorizon.gtnhlib.api.BlockModelInfo;
-import com.gtnewhorizon.gtnhlib.api.IBlockModelProvider;
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
 import com.gtnewhorizon.gtnhlib.client.model.BakedModelQuadContext;
 import com.gtnewhorizon.gtnhlib.client.model.baked.BakedModel;
@@ -45,6 +44,12 @@ import ruiseki.integrateddynamics.block.collidable.CollidableComponentCableCente
 import ruiseki.integrateddynamics.block.collidable.CollidableComponentCableConnections;
 import ruiseki.integrateddynamics.block.collidable.CollidableComponentFacade;
 import ruiseki.integrateddynamics.block.collidable.CollidableComponentParts;
+import ruiseki.integrateddynamics.block.property.CableRenderStateProperty;
+import ruiseki.integrateddynamics.block.property.ConnectedProperty;
+import ruiseki.integrateddynamics.block.property.FacadeProperty;
+import ruiseki.integrateddynamics.block.property.PartContainerProperty;
+import ruiseki.integrateddynamics.block.property.PartRenderPositionProperty;
+import ruiseki.integrateddynamics.block.property.RealCableProperty;
 import ruiseki.integrateddynamics.capability.dynamiclight.DynamicLightConfig;
 import ruiseki.integrateddynamics.capability.dynamicredstone.DynamicRedstoneConfig;
 import ruiseki.integrateddynamics.client.model.CableModel;
@@ -60,9 +65,9 @@ import ruiseki.okcore.block.collidable.CollidableComponent;
 import ruiseki.okcore.block.collidable.ICollidable;
 import ruiseki.okcore.block.collidable.ICollidableParent;
 import ruiseki.okcore.block.collidable.ImmutableAxisAlignedBB;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.IProperty;
-import ruiseki.okcore.block.property.UnlistedProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.property.IUnlistedProperty;
+import ruiseki.okcore.client.model.IBlockStateModel;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.EnumFacingMap;
 import ruiseki.okcore.helper.CapabilityHelpers;
@@ -70,35 +75,30 @@ import ruiseki.okcore.helper.RenderHelpers;
 import ruiseki.okcore.helper.TileHelpers;
 
 public class BlockCable extends BlockTile
-    implements ICollidable<ForgeDirection>, ICollidableParent, IBlockModelProvider, BlockModelInfo {
+    implements ICollidable<ForgeDirection>, ICollidableParent, IBlockStateModel, BlockModelInfo {
 
     public static final float BLOCK_HARDNESS = 3.0F;
     public static final Material BLOCK_MATERIAL = Material.glass;
 
     // Properties
-    @BlockProperty
-    public static final IProperty<Boolean> REALCABLE = new UnlistedProperty<>("realcable", Boolean.class, false);
-    @BlockProperty
-    public static final IProperty<Boolean>[] CONNECTED = new IProperty[6];
-    @BlockProperty
-    public static final IProperty<PartRenderPosition>[] PART_RENDERPOSITIONS = new IProperty[6];
-    @BlockProperty
-    public static final IProperty<Optional> FACADE = new UnlistedProperty<>("facade", Optional.class, Optional.empty());
+    public static final RealCableProperty REALCABLE = new RealCableProperty("realcable");
+    public static final IUnlistedProperty<Boolean>[] CONNECTED = new IUnlistedProperty[6];
+    public static final IUnlistedProperty<PartRenderPosition>[] PART_RENDERPOSITIONS = new IUnlistedProperty[6];
+    public static final FacadeProperty FACADE = new FacadeProperty("facade", Optional.class, Optional.empty());
     static {
         for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
-            CONNECTED[side.ordinal()] = new UnlistedProperty<>("connect-" + side.name(), Boolean.class, false);
-            PART_RENDERPOSITIONS[side.ordinal()] = new UnlistedProperty<>(
+            CONNECTED[side.ordinal()] = new ConnectedProperty("connect-" + side.name(), side);
+            PART_RENDERPOSITIONS[side.ordinal()] = new PartRenderPositionProperty(
                 "partRenderPosition-" + side.name(),
                 PartRenderPosition.class,
-                PartRenderPosition.NONE);
+                PartRenderPosition.NONE,
+                side);
         }
     }
-    @BlockProperty
-    public static final IProperty<IPartContainer> PARTCONTAINER = new UnlistedProperty<>(
+    public static final PartContainerProperty PARTCONTAINER = new PartContainerProperty(
         "partcontainer",
         IPartContainer.class);
-    @BlockProperty
-    public static final IProperty<CableRenderState> RENDERSTATE = new UnlistedProperty<>(
+    public static final CableRenderStateProperty RENDERSTATE = new CableRenderStateProperty(
         "renderState",
         CableRenderState.class);
 
@@ -149,6 +149,14 @@ public class BlockCable extends BlockTile
 
         setHardness(BLOCK_HARDNESS);
         setStepSound(soundTypeMetal);
+    }
+
+    @Override
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(REALCABLE, PARTCONTAINER, FACADE, RENDERSTATE);
+        builder.add(CONNECTED);
+        builder.add(PART_RENDERPOSITIONS);
     }
 
     @Override
@@ -510,9 +518,11 @@ public class BlockCable extends BlockTile
         return light;
     }
 
+    private static final BakedModel MODEL = new CableModel();
+
     @Override
     public BakedModel getModel(BakedModelQuadContext context) {
-        return new CableModel();
+        return MODEL;
     }
 
     @Override

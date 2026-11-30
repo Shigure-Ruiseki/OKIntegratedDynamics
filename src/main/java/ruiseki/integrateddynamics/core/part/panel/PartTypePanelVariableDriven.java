@@ -20,7 +20,6 @@ import org.apache.logging.log4j.Level;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.Lists;
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -51,9 +50,10 @@ import ruiseki.integrateddynamics.core.network.event.VariableContentsUpdatedEven
 import ruiseki.integrateddynamics.core.part.PartStateActiveVariableBase;
 import ruiseki.integrateddynamics.core.part.PartTypeBase;
 import ruiseki.integrateddynamics.inventory.container.ContainerPartPanelVariableDriven;
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockHelpers;
-import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.LangHelpers;
 import ruiseki.okcore.inventory.IGuiConstructor;
 import ruiseki.okcore.inventory.container.ContainerExtended;
@@ -235,8 +235,7 @@ public abstract class PartTypePanelVariableDriven<P extends PartTypePanelVariabl
 
     protected IgnoredBlockStatus.Status getStatus(PartTypePanelVariableDriven.State state) {
         IgnoredBlockStatus.Status status = IgnoredBlockStatus.Status.INACTIVE;
-        if (state != null && !state.getInventory()
-            .isEmpty()) {
+        if (state != null && !state.getInventory().isEmpty()) {
             if (state.hasVariable() && state.isEnabled()) {
                 status = IgnoredBlockStatus.Status.ACTIVE;
             } else {
@@ -247,13 +246,12 @@ public abstract class PartTypePanelVariableDriven<P extends PartTypePanelVariabl
     }
 
     @Override
-    public BlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
-        BlockState state = BlockStateHelpers.getState(getBlock(), 0);
+    public IBlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
         IgnoredBlockStatus.Status status = getStatus(
             partContainer != null ? (PartTypePanelVariableDriven.State) partContainer.getPartState(side) : null);
-        state.setPropertyValue(IgnoredBlock.FACING, side);
-        state.setPropertyValue(IgnoredBlockStatus.STATUS, status);
-        return state;
+        return ((IBlockStateNative) getBlock()).getDefaultState()
+            .withProperty(IgnoredBlock.FACING, side)
+            .withProperty(IgnoredBlockStatus.STATUS, status);
     }
 
     protected void onVariableContentsUpdated(IPartNetwork network, PartTarget target, S state) {

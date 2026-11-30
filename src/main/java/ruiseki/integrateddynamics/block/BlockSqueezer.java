@@ -14,14 +14,14 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
 import com.gtnewhorizon.gtnhlib.geometry.Axis;
 
 import ruiseki.integrateddynamics.tileentity.TileSqueezer;
 import ruiseki.okcore.block.BlockTile;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.IEnumProperty;
-import ruiseki.okcore.block.property.IntegerProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.property.listed.EnumProperty;
+import ruiseki.okcore.block.state.property.listed.IntegerProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.DirectionHelpers;
@@ -34,29 +34,20 @@ import ruiseki.okcore.helper.TileHelpers;
  */
 public class BlockSqueezer extends BlockTile {
 
-    @BlockProperty
-    public static final IEnumProperty<EnumAxis> AXIS = IEnumProperty
-        .construct("axis", EnumAxis.class, EnumAxis.X, (world, x, y, z) -> {
-            TileSqueezer tile = TileHelpers.getSafeTile(world, x, y, z, TileSqueezer.class);
-            return tile != null ? tile.getAxis() : EnumAxis.X;
-        }, (world, x, y, z, value) -> {
-            TileSqueezer tile = TileHelpers.getSafeTile(world, x, y, z, TileSqueezer.class);
-            if (tile != null) tile.setAxis(value);
-        });
-    @BlockProperty
-    public static final IntegerProperty HEIGHT = IntegerProperty.construct("height", 1, (world, x, y, z) -> {
-        TileSqueezer tile = TileHelpers.getSafeTile(world, x, y, z, TileSqueezer.class);
-        return tile != null ? tile.getHeight() : 1;
-    }, (world, x, y, z, value) -> {
-        TileSqueezer tile = TileHelpers.getSafeTile(world, x, y, z, TileSqueezer.class);
-        if (tile != null) tile.setHeight(value);
-    }); // 1 is heighest, 7 is lowest
+    public static final EnumProperty<EnumAxis> AXIS = EnumProperty.create("axis", BlockSqueezer.EnumAxis.class);
+    public static final IntegerProperty HEIGHT = IntegerProperty.create("height", 1, 7); // 1 is heighest, 7 is lowest
 
     /**
      * Make a new block instance.
      */
     public BlockSqueezer() {
         super(Material.iron, TileSqueezer.class);
+    }
+
+    @Override
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(AXIS, HEIGHT);
     }
 
     @Override
@@ -97,14 +88,14 @@ public class BlockSqueezer extends BlockTile {
 
         if (!world.isRemote && fallDistance >= 0.5F && entity instanceof EntityLivingBase) {
             BlockPos blockPos = new BlockPos(x, y, z);
-            BlockState blockState = BlockStateHelpers.getState(world, blockPos);
+            IBlockState blockState = BlockStateHelpers.getBlockState(world, blockPos);
+            if (blockState == null) return;
 
             int steps = 1 + MathHelper.floor_float((fallDistance - 0.5F));
 
             if (blockState.getBlock() == this) {
-                int newHeight = Math.min(7, blockState.getPropertyValue(HEIGHT) + steps);
-                blockState.setPropertyValue(HEIGHT, newHeight);
-                blockState.place(world, x, y, z, 3);
+                int newHeight = Math.min(7, blockState.getValue(HEIGHT) + steps);
+                BlockStateHelpers.setBlockState(world, blockPos, blockState.withProperty(HEIGHT, newHeight));
                 TileSqueezer tile = TileHelpers.getSafeTile(world, blockPos, TileSqueezer.class);
                 if (tile != null) {
                     tile.setItemHeight(Math.max(newHeight, tile.getItemHeight()));
@@ -130,12 +121,11 @@ public class BlockSqueezer extends BlockTile {
     }
 
     @Override
-    public BlockState getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX, float hitY,
+    public IBlockState getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX, float hitY,
         float hitZ, int meta, EntityLivingBase placer) {
-        BlockState state = super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer);;
         Axis axis = Axis.fromDirection(DirectionHelpers.yawToDirection4(placer));
-        state.setPropertyValue(AXIS, EnumAxis.fromFacingAxis(axis));
-        return state;
+        return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer)
+            .withProperty(AXIS, EnumAxis.fromFacingAxis(axis));
     }
 
     @Override
@@ -194,7 +184,7 @@ public class BlockSqueezer extends BlockTile {
         return side == ForgeDirection.DOWN;
     }
 
-    public static enum EnumAxis {
+    public static enum EnumAxis implements Comparable<EnumAxis> {
 
         X("x", new ForgeDirection[] { ForgeDirection.EAST, ForgeDirection.WEST }),
         Z("z", new ForgeDirection[] { ForgeDirection.NORTH, ForgeDirection.SOUTH });

@@ -16,8 +16,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
-
 import lombok.Getter;
 import ruiseki.integrateddynamics.GeneralConfig;
 import ruiseki.integrateddynamics.IntegratedDynamics;
@@ -40,13 +38,14 @@ import ruiseki.integrateddynamics.core.item.ItemPart;
 import ruiseki.integrateddynamics.core.network.PartNetworkElement;
 import ruiseki.integrateddynamics.item.ItemEnhancement;
 import ruiseki.integrateddynamics.item.ItemEnhancementConfig;
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.config.configurabletypeaction.BlockAction;
 import ruiseki.okcore.config.configurabletypeaction.ItemAction;
 import ruiseki.okcore.config.extendedconfig.BlockConfig;
 import ruiseki.okcore.config.extendedconfig.ItemConfig;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.DimPos;
-import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.ItemNBTHelpers;
 import ruiseki.okcore.helper.LangHelpers;
 import ruiseki.okcore.helper.MinecraftHelpers;
@@ -243,10 +242,9 @@ public abstract class PartTypeBase<P extends IPartType<P, S>, S extends IPartSta
     }
 
     @Override
-    public BlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
-        BlockState state = BlockStateHelpers.getState(getBlock(), 0);
-        state.setPropertyValue(IgnoredBlock.FACING, side);
-        return state;
+    public IBlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
+        return ((IBlockStateNative) getBlock()).getDefaultState()
+            .withProperty(IgnoredBlock.FACING, side);
     }
 
     @Override

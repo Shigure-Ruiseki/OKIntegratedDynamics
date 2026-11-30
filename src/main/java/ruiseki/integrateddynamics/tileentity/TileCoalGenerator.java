@@ -19,6 +19,7 @@ import lombok.experimental.Delegate;
 import ruiseki.integrateddynamics.api.network.IEnergyNetwork;
 import ruiseki.integrateddynamics.api.network.INetworkElement;
 import ruiseki.integrateddynamics.api.network.IPositionedAddonsNetwork;
+import ruiseki.integrateddynamics.block.BlockCoalGenerator;
 import ruiseki.integrateddynamics.block.BlockCoalGeneratorConfig;
 import ruiseki.integrateddynamics.capability.networkelementprovider.NetworkElementProviderConfig;
 import ruiseki.integrateddynamics.capability.networkelementprovider.NetworkElementProviderSingleton;
@@ -33,7 +34,9 @@ import ruiseki.okcore.datastructure.DimPos;
 import ruiseki.okcore.datastructure.LazyOptional;
 import ruiseki.okcore.energy.capability.CapabilityEnergy;
 import ruiseki.okcore.energy.component.EnergyProviderComponent;
+import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.Helpers;
+import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.inventory.IGuiConstructor;
 import ruiseki.okcore.inventory.container.ContainerExtended;
 import ruiseki.okcore.persist.nbt.NBTPersist;
@@ -55,9 +58,6 @@ public class TileCoalGenerator extends TileCableConnectableInventory
     private int currentlyBurningMax;
     @NBTPersist
     private int currentlyBurning;
-
-    @NBTPersist
-    private boolean lit;
 
     @Delegate
     private final EnergyProviderComponent energyProvider = new EnergyProviderComponent(this);
@@ -85,14 +85,17 @@ public class TileCoalGenerator extends TileCableConnectableInventory
         return NetworkHelpers.getEnergyNetwork(getNetwork());
     }
 
-    public boolean isLit() {
-        return lit;
-    }
-
-    public void setLit(boolean lit) {
-        this.lit = lit;
-        this.markDirty();
-        this.onSendUpdate();
+    public void updateBlockState() {
+        boolean wasBurning = BlockStateHelpers.getBlockState(worldObj, getPos())
+            .getValue(BlockCoalGenerator.ON);
+        boolean isBurning = isBurning();
+        if (isBurning != wasBurning) {
+            BlockStateHelpers.setBlockState(
+                worldObj,
+                this.getPos(),
+                BlockStateHelpers.getBlockState(worldObj, getPos())
+                    .withProperty(BlockCoalGenerator.ON, isBurning));
+        }
     }
 
     public int getProgress() {
@@ -138,39 +141,32 @@ public class TileCoalGenerator extends TileCableConnectableInventory
     @Override
     protected void updateTileEntity() {
         super.updateTileEntity();
-        if (!getWorldObj().isRemote) {
-            boolean wasBurning = isBurning();
-
-            if ((getStackInSlot(SLOT_FUEL) != null || isBurning())
-                && canAddEnergy(BlockCoalGeneratorConfig.energyPerTick)) {
-                if (isBurning()) {
-                    if (++currentlyBurning >= currentlyBurningMax) {
-                        currentlyBurning = 0;
-                        currentlyBurningMax = 0;
+        if (!getWorldObj().isRemote && (!ItemHelpers.isEmpty(getStackInSlot(SLOT_FUEL)) || isBurning())
+            && canAddEnergy(ENERGY_PER_TICK)) {
+            if (isBurning()) {
+                if (++currentlyBurning >= currentlyBurningMax) {
+                    currentlyBurning = 0;
+                    currentlyBurningMax = 0;
+                }
+                int toFill = BlockCoalGeneratorConfig.energyPerTick;
+                addEnergy(toFill);
+                markDirty();
+            }
+            if (!isBurning()) {
+                ItemStack fuel;
+                if (TileEntityFurnace.isItemFuel(getStackInSlot(SLOT_FUEL))
+                    && (fuel = decrStackSize(SLOT_FUEL, 1)) != null) {
+                    if (ItemHelpers.isEmpty(getStackInSlot(SLOT_FUEL))) {
+                        setInventorySlotContents(
+                            SLOT_FUEL,
+                            ItemHelpers.getItem(fuel)
+                                .getContainerItem(fuel));
                     }
-                    int toFill = BlockCoalGeneratorConfig.energyPerTick;
-                    addEnergy(toFill);
+                    currentlyBurningMax = TileEntityFurnace.getItemBurnTime(fuel);
+                    currentlyBurning = 0;
                     markDirty();
                 }
-                if (!isBurning()) {
-                    ItemStack fuel;
-                    if (TileEntityFurnace.isItemFuel(getStackInSlot(SLOT_FUEL))
-                        && (fuel = decrStackSize(SLOT_FUEL, 1)) != null) {
-                        if (getStackInSlot(SLOT_FUEL) == null) {
-                            setInventorySlotContents(
-                                SLOT_FUEL,
-                                fuel.getItem()
-                                    .getContainerItem(fuel));
-                        }
-                        currentlyBurningMax = TileEntityFurnace.getItemBurnTime(fuel);
-                        currentlyBurning = 0;
-                        markDirty();
-                    }
-                }
-            }
-
-            if (wasBurning != isBurning()) {
-                setLit(!wasBurning);
+                updateBlockState();
             }
         }
     }

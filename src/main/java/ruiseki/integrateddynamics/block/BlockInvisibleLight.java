@@ -13,8 +13,8 @@ import net.minecraft.world.World;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.block.BlockBase;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.IntegerProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.property.listed.IntegerProperty;
 import ruiseki.okcore.helper.BlockStateHelpers;
 
 /**
@@ -24,14 +24,7 @@ import ruiseki.okcore.helper.BlockStateHelpers;
  */
 public class BlockInvisibleLight extends BlockBase {
 
-    @BlockProperty
-    public static final IntegerProperty LIGHT = IntegerProperty
-        .construct("light", 0, IBlockAccess::getBlockMetadata, (world, x, y, z, value) -> {
-            if (world.getBlockMetadata(x, y, z) != value) {
-                world.setBlockMetadataWithNotify(x, y, z, value, 2);
-                world.func_147451_t(x, y, z);
-            }
-        });
+    public static final IntegerProperty LIGHT = IntegerProperty.create("light", 0, 15);
 
     /**
      * Make a new block instance.
@@ -41,6 +34,17 @@ public class BlockInvisibleLight extends BlockBase {
 
         setHardness(3.0F);
         setStepSound(soundTypeMetal);
+
+        this.registerDefaultState(
+            this.getStateContainer()
+                .getBaseState()
+                .withProperty(LIGHT, 0));
+    }
+
+    @Override
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(LIGHT);
     }
 
     @Override
@@ -91,8 +95,8 @@ public class BlockInvisibleLight extends BlockBase {
 
     @Override
     public int getLightValue(IBlockAccess world, int x, int y, int z) {
-        Integer value = BlockStateHelpers.get(world, x, y, z, LIGHT);
-        return value != null ? value : 0;
+        return BlockStateHelpers.getBlockState(world, x, y, z)
+            .getValue(LIGHT);
     }
 
     @Override

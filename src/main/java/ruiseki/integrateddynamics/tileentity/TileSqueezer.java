@@ -2,7 +2,6 @@ package ruiseki.integrateddynamics.tileentity;
 
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -41,12 +40,6 @@ public class TileSqueezer extends TankInventoryTileEntity implements TileEntityO
     @Getter
     private int itemHeight = 1;
 
-    private BlockSqueezer.EnumAxis axis = BlockSqueezer.EnumAxis.X;
-
-    @NBTPersist
-    @Getter
-    private int height = 1;
-
     private final RecipeManager.CachedCheck<IInventory, RecipeSqueezer> recipeCache = RecipeManager
         .createCheck(RecipeTypeSqueezerConfig._instance.getInstance());
 
@@ -64,34 +57,6 @@ public class TileSqueezer extends TankInventoryTileEntity implements TileEntityO
     public RecipeSqueezer getCurrentRecipe() {
         return recipeCache.getRecipeFor(this, worldObj)
             .orElse(null);
-    }
-
-    public void setAxis(BlockSqueezer.EnumAxis axis) {
-        this.axis = axis;
-        markDirty();
-        onSendUpdate();
-    }
-
-    public BlockSqueezer.EnumAxis getAxis() {
-        return axis;
-    }
-
-    public void setHeight(int height) {
-        this.height = height;
-        markDirty();
-        onSendUpdate();
-    }
-
-    @Override
-    public void writeToNBT(NBTTagCompound tag) {
-        super.writeToNBT(tag);
-        tag.setInteger("axis", axis.ordinal());
-    }
-
-    @Override
-    public void readFromNBT(NBTTagCompound tag) {
-        super.readFromNBT(tag);
-        this.axis = BlockSqueezer.EnumAxis.getOrientation(tag.getInteger("axis"));
     }
 
     @Override

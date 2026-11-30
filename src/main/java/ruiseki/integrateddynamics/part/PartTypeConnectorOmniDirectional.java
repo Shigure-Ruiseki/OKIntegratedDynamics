@@ -15,7 +15,6 @@ import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.common.collect.Sets;
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
 
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -37,8 +36,8 @@ import ruiseki.integrateddynamics.core.block.IgnoredBlockStatus;
 import ruiseki.integrateddynamics.core.helper.L10NValues;
 import ruiseki.integrateddynamics.core.helper.NetworkHelpers;
 import ruiseki.integrateddynamics.core.part.PartTypes;
+import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.CapabilityHelpers;
 import ruiseki.okcore.helper.ItemNBTHelpers;
 import ruiseki.okcore.helper.LangHelpers;
@@ -155,13 +154,11 @@ public class PartTypeConnectorOmniDirectional
     }
 
     @Override
-    public BlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
-        BlockState state = BlockStateHelpers.getState(getBlock(), 0);
+    public IBlockState getBlockState(IPartContainer partContainer, ForgeDirection side) {
         IgnoredBlockStatus.Status status = getStatus(
             partContainer != null ? (PartTypeConnectorOmniDirectional.State) partContainer.getPartState(side) : null);
-        state.setPropertyValue(IgnoredBlock.FACING, side);
-        state.setPropertyValue(IgnoredBlockStatus.STATUS, status);
-        return state;
+        return super.getBlockState(partContainer, side).withProperty(IgnoredBlock.FACING, side)
+            .withProperty(IgnoredBlockStatus.STATUS, status);
     }
 
     public static ItemStack transformCraftingOutput(InventoryCrafting inventory, ItemStack staticOutput) {

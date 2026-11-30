@@ -6,25 +6,27 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import ruiseki.integrateddynamics.core.block.BlockContainerGuiCabled;
 import ruiseki.integrateddynamics.tileentity.TileMechanicalSqueezer;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.BooleanProperty;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.FluidHelpers;
-import ruiseki.okcore.helper.TileHelpers;
 
 public class BlockMechanicalSqueezer extends BlockContainerGuiCabled {
 
-    @BlockProperty
-    public static final BooleanProperty ON = BooleanProperty.construct("lit", false, (world, x, y, z) -> {
-        TileMechanicalSqueezer tile = TileHelpers.getSafeTile(world, x, y, z, TileMechanicalSqueezer.class);
-        return tile != null && tile.wasWorking();
-    }, (world, x, y, z, value) -> {
-        TileMechanicalSqueezer tile = TileHelpers.getSafeTile(world, x, y, z, TileMechanicalSqueezer.class);
-        if (tile != null) tile.setWorking(value);
-    });
+    public static final BooleanProperty LIT = BooleanProperty.create("lit");
 
     public BlockMechanicalSqueezer() {
         super(TileMechanicalSqueezer.class);
+        this.registerDefaultState(
+            this.getStateContainer()
+                .getBaseState()
+                .withProperty(LIT, false));
+    }
+
+    @Override
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(LIT);
     }
 
     @Override

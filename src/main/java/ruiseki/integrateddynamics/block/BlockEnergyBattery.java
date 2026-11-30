@@ -9,8 +9,6 @@ import net.minecraft.item.ItemStack;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.integrateddynamics.capability.energystorage.IEnergyStorageCapacity;
-import ruiseki.okcore.block.property.BlockProperty;
-import ruiseki.okcore.block.property.IntegerProperty;
 import ruiseki.okcore.energy.capability.CapabilityEnergy;
 import ruiseki.okcore.helper.BlockHelpers;
 import ruiseki.okcore.helper.CapabilityHelpers;
@@ -21,9 +19,6 @@ import ruiseki.okcore.helper.CapabilityHelpers;
  * @author rubensworks
  */
 public class BlockEnergyBattery extends BlockEnergyBatteryBase {
-
-    @BlockProperty
-    public static final IntegerProperty.MetaIntegerProperty FILL = IntegerProperty.createMeta("fill", 0, 3);
 
     /**
      * Make a new block instance.
