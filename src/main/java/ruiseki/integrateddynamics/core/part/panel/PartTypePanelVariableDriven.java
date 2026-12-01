@@ -235,7 +235,8 @@ public abstract class PartTypePanelVariableDriven<P extends PartTypePanelVariabl
 
     protected IgnoredBlockStatus.Status getStatus(PartTypePanelVariableDriven.State state) {
         IgnoredBlockStatus.Status status = IgnoredBlockStatus.Status.INACTIVE;
-        if (state != null && !state.getInventory().isEmpty()) {
+        if (state != null && !state.getInventory()
+            .isEmpty()) {
             if (state.hasVariable() && state.isEnabled()) {
                 status = IgnoredBlockStatus.Status.ACTIVE;
             } else {

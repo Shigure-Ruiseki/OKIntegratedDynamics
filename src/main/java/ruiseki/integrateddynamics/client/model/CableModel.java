@@ -2,7 +2,6 @@ package ruiseki.integrateddynamics.client.model;
 
 import java.util.Optional;
 
-import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.gtnhlib.client.model.BakedModelQuadContext;
@@ -66,7 +65,7 @@ public class CableModel extends CableModelBase {
     @Override
     protected boolean shouldRenderParts() {
         if (blockState == null) return false;
-        return ForgeHooksClient.getWorldRenderPass() == 1 && blockState.getValue(BlockCable.PARTCONTAINER) != null;
+        return blockState.getValue(BlockCable.PARTCONTAINER) != null;
     }
 
     @Override

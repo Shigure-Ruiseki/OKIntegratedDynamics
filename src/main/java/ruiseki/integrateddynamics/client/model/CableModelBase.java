@@ -198,8 +198,8 @@ public abstract class CableModelBase extends DelegatingDynamicItemAndBlockModel 
     protected List<ModelQuadView> getGeneralQuads(BakedModelQuadContext context) {
         Triple<IRenderState, ModelQuadFacing, Integer> cacheKey = null;
         List<ModelQuadView> cachedQuads = null;
-        if (GeneralConfig.cacheCableModels && !isItemStack()) {
-            IRenderState renderState = getRenderState();
+        if (GeneralConfig.cacheCableModels && !this.isItemStack()) {
+            IRenderState renderState = this.getRenderState();
             if (renderState != null) {
                 cacheKey = Triple.of(renderState, this.facing, ForgeHooksClient.getWorldRenderPass());
                 cachedQuads = CACHE_QUADS.getIfPresent(cacheKey);
@@ -209,15 +209,15 @@ public abstract class CableModelBase extends DelegatingDynamicItemAndBlockModel 
             List<ModelQuadView> ret = Lists.newLinkedList();
             IIcon texture = this.getParticle(context);
             Optional<IBlockState> blockStateHolder = getFacade();
-            boolean renderCable = isItemStack()
+            boolean renderCable = this.isItemStack()
                 || (isRealCable() && ForgeHooksClient.getWorldRenderPass() == 0 && !blockStateHolder.isPresent());
             for (ModelQuadFacing side : ModelQuadFacing.DIRECTIONS) {
                 ForgeDirection direction = side.toForgeDir();
-                boolean isConnected = isItemStack()
+                boolean isConnected = this.isItemStack()
                     ? direction == ForgeDirection.EAST || direction == ForgeDirection.WEST
                     : isConnected(direction);
-                boolean hasPart = !isItemStack() && hasPart(direction);
-                if (hasPart && shouldRenderParts()) {
+                boolean hasPart = !this.isItemStack() && this.hasPart(direction);
+                if (hasPart && this.shouldRenderParts()) {
                     try {
                         ret.addAll(getPartModel(direction).getQuads(context));
                     } catch (Exception e) {
@@ -229,7 +229,7 @@ public abstract class CableModelBase extends DelegatingDynamicItemAndBlockModel 
                         int i = 0;
                         float[][][] quadVertexes = this.quadVertexes;
                         if (hasPart) {
-                            PartRenderPosition partRenderPosition = getPartRenderPosition(direction);
+                            PartRenderPosition partRenderPosition = this.getPartRenderPosition(direction);
                             float depthFactor = partRenderPosition == PartRenderPosition.NONE ? 0F
                                 : partRenderPosition.getDepthFactor();
                             quadVertexes = makeQuadVertexes(MIN, MAX, 1F - depthFactor);
@@ -276,20 +276,21 @@ public abstract class CableModelBase extends DelegatingDynamicItemAndBlockModel 
                 }
             }
 
-            if (blockStateHolder.isPresent() && shouldRenderParts()) {
+            if (blockStateHolder.isPresent() && this.shouldRenderParts()) {
                 for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
-                    boolean isConnected = isItemStack() ? side == ForgeDirection.EAST || side == ForgeDirection.WEST
+                    boolean isConnected = this.isItemStack()
+                        ? side == ForgeDirection.EAST || side == ForgeDirection.WEST
                         : isConnected(side);
                     PartRenderPosition partRenderPosition = PartRenderPosition.NONE;
-                    boolean hasPart = !isItemStack() && hasPart(side);
-                    if (hasPart) partRenderPosition = getPartRenderPosition(side);
+                    boolean hasPart = !this.isItemStack() && this.hasPart(side);
+                    if (hasPart) partRenderPosition = this.getPartRenderPosition(side);
                     else if (isConnected) partRenderPosition = CABLE_RENDERPOSITION;
                     ret.addAll(getFacadeQuads(blockStateHolder.get(), side, partRenderPosition, context));
                 }
             }
 
             // Close the cable connections for items
-            if (isItemStack()) {
+            if (this.isItemStack()) {
                 addBakedQuad(ret, MIN, MAX, MIN, MAX, 1, texture, ForgeDirection.EAST);
                 addBakedQuad(ret, MIN, MAX, MIN, MAX, 1, texture, ForgeDirection.WEST);
             }
